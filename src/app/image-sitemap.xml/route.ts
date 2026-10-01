@@ -1,9 +1,12 @@
 import { NextResponse } from 'next/server';
 import { createClientServer } from '../../DashBoard/lib/supabase';
+import { getDomainName } from '@/lib/domain';
 
-export async function GET() {
+export async function GET(request: Request) {
+  const host = request.headers.get('host') || 'pentacloud.me';
+  const domain = getDomainName(host);
+  const baseUrl = `https://${domain}`;
   const supabase = await createClientServer();
-  const baseUrl = 'https://pentacloud.me';
 
   const { data: blogs, error } = await supabase
     .from('blogs')

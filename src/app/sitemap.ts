@@ -1,8 +1,13 @@
 import { MetadataRoute } from 'next';
+import { headers } from 'next/headers';
 import { createClientServer } from '../DashBoard/lib/supabase';
+import { getDomainName } from '@/lib/domain';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = 'https://pentacloud.me'; // Replace with actual domain
+  const reqHeaders = await headers();
+  const host = reqHeaders.get('host') || 'pentacloud.me';
+  const domain = getDomainName(host);
+  const baseUrl = `https://${domain}`;
 
   // Static routes
   const staticRoutes = [

@@ -5,31 +5,43 @@ const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL
 const SUPABASE_ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
 
 export async function proxy(request: NextRequest) {
+  const host = request.headers.get('host') || 'pentacloud.me';
+  const isSiDomain = host.toLowerCase().includes('pentacloud.si');
+  const currentDomain = isSiDomain ? 'pentacloud.si' : 'pentacloud.me';
+
+  const url = request.nextUrl.clone();
+
+  // Block Dashboard access completely on pentacloud.si domain
+  if (isSiDomain && url.pathname.startsWith('/dashboard')) {
+    url.pathname = '/';
+    return NextResponse.redirect(url);
+  }
+
   // If Supabase is not configured yet, skip all dashboard/redirect logic
   // so the public site continues to work during initial setup.
   if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
-    const url = request.nextUrl.clone()
-    
-    // Check mock cookie
-    const hasMockAuth = request.cookies.get('dashboard_mock_auth')?.value === '1';
-
     // Still block dashboard pages (except login) so they don't render broken
+    const hasMockAuth = request.cookies.get('dashboard_mock_auth')?.value === '1';
     if (
       !hasMockAuth &&
       url.pathname.startsWith('/dashboard') &&
       !url.pathname.startsWith('/dashboard/login')
     ) {
-      url.pathname = '/dashboard/login'
-      return NextResponse.redirect(url)
+      url.pathname = '/dashboard/login';
+      return NextResponse.redirect(url);
     }
-    return NextResponse.next()
+    return NextResponse.next();
   }
+
+  const requestHeaders = new Headers(request.headers);
+  requestHeaders.set('x-current-domain', currentDomain);
+  requestHeaders.set('x-current-host', host);
 
   let response = NextResponse.next({
     request: {
-      headers: request.headers,
+      headers: requestHeaders,
     },
-  })
+  });
 
   const supabase = createServerClient(
     SUPABASE_URL,
@@ -41,12 +53,12 @@ export async function proxy(request: NextRequest) {
         },
         set(name: string, value: string, options: CookieOptions) {
           request.cookies.set({ name, value, ...options })
-          response = NextResponse.next({ request: { headers: request.headers } })
+          response = NextResponse.next({ request: { headers: requestHeaders } })
           response.cookies.set({ name, value, ...options })
         },
         remove(name: string, options: CookieOptions) {
           request.cookies.set({ name, value: '', ...options })
-          response = NextResponse.next({ request: { headers: request.headers } })
+          response = NextResponse.next({ request: { headers: requestHeaders } })
           response.cookies.set({ name, value: '', ...options })
         },
       },
@@ -54,8 +66,6 @@ export async function proxy(request: NextRequest) {
   )
 
   const { data: { session } } = await supabase.auth.getSession()
-
-  const url = request.nextUrl.clone()
 
   // 1. Dashboard Auth Check
   if (url.pathname.startsWith('/dashboard') && !url.pathname.startsWith('/dashboard/login')) {

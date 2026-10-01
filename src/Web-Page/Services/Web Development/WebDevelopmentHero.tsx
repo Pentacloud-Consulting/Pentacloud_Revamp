@@ -3,10 +3,13 @@
 import React from "react";
 import { motion } from "framer-motion";
 import { ArrowRight, ChevronDown, Zap, Target, Smartphone, Globe, Shield, ShieldCheck, Gauge } from "lucide-react";
+import { useDomain } from "@/lib/domain";
 
 const CLAY_BUTTON = "rounded-[50px] shadow-[0_8px_20px_rgba(26,127,212,0.30),inset_0_-3px_0_rgba(0,0,0,0.12)]";
 
 const WebDevelopmentHero = () => {
+  const { domain } = useDomain();
+
   return (
     <section className="relative w-full min-h-[70vh] lg:min-h-[85vh] bg-[#F0F6FF] flex items-center overflow-hidden pt-24 sm:pt-28 md:pt-32 pb-8 sm:pb-12">
       {/* Background Blobs */}
@@ -124,7 +127,7 @@ const WebDevelopmentHero = () => {
                   <div className="w-1.5 sm:w-2 h-1.5 sm:h-2 rounded-full bg-green-400" />
                 </div>
                 <div className="flex-1 max-w-[250px] mx-auto h-4 sm:h-5 bg-white/60 rounded border border-[#1A7FD4]/05 flex items-center px-2 text-[7px] sm:text-[9px] text-[#8BA4BE] font-inter truncate">
-                  pentacloud.me
+                  {domain}
                 </div>
               </div>
 

@@ -1,7 +1,9 @@
 import { notFound } from 'next/navigation';
 import { Metadata } from 'next';
+import { headers } from 'next/headers';
 import { createClientServer } from '../../../DashBoard/lib/supabase';
 import { ViewBlog } from '../../../Web-Page/Blogs/View Blog';
+import { getDomainName } from '@/lib/domain';
 
 interface BlogPostPageProps {
   params: Promise<{ slug: string }>;
@@ -26,9 +28,9 @@ function getGeo(location?: string) {
 }
 
 // ─── JSON-LD Article Schema ─────────────────────────────────────────────────────
-function buildArticleSchema(blog: any) {
+function buildArticleSchema(blog: any, defaultBaseUrl: string) {
   const geo = getGeo(blog.location);
-  const url = blog.canonical_url || `https://pentacloud.me/blogs/${blog.slug}`;
+  const url = blog.canonical_url || `${defaultBaseUrl}/blogs/${blog.slug}`;
 
   // Extract all images from content
   const contentImages: string[] = [];
@@ -63,7 +65,7 @@ function buildArticleSchema(blog: any) {
       name: 'Pentacloud Consulting',
       logo: {
         '@type': 'ImageObject',
-        url: 'https://pentacloud.me/Logo/logo.webp',
+        url: `${defaultBaseUrl}/Logo/logo.webp`,
       },
     },
     ...(geo && geo.placename !== 'Global'
@@ -88,6 +90,11 @@ function buildArticleSchema(blog: any) {
 export async function generateMetadata({ params }: BlogPostPageProps): Promise<Metadata> {
   const { slug } = await params;
   
+  const reqHeaders = await headers();
+  const host = reqHeaders.get('host') || 'pentacloud.me';
+  const domain = getDomainName(host);
+  const defaultBaseUrl = `https://${domain}`;
+
   const supabase = await createClientServer();
   const { data: blog } = await supabase
     .from('blogs')
@@ -100,7 +107,7 @@ export async function generateMetadata({ params }: BlogPostPageProps): Promise<M
     return { title: 'Not Found' };
   }
 
-  const url = blog.canonical_url || `https://pentacloud.me/blogs/${blog.slug}`;
+  const url = blog.canonical_url || `${defaultBaseUrl}/blogs/${blog.slug}`;
   const geo = getGeo(blog.location);
   
   return {
@@ -114,13 +121,12 @@ export async function generateMetadata({ params }: BlogPostPageProps): Promise<M
     alternates: {
       canonical: url,
     },
-    // ── Geo meta tags (geo.placename, geo.region) ──
     ...(geo
       ? {
           other: {
             'geo.placename': geo.placename,
             'geo.region': geo.region,
-            'geo.position': '',  // omit lat/lng — use placename only
+            'geo.position': '',
             'ICBM': '',
           },
         }
@@ -155,6 +161,11 @@ export async function generateMetadata({ params }: BlogPostPageProps): Promise<M
 export default async function BlogPostPage({ params }: BlogPostPageProps) {
   const { slug } = await params;
   
+  const reqHeaders = await headers();
+  const host = reqHeaders.get('host') || 'pentacloud.me';
+  const domain = getDomainName(host);
+  const defaultBaseUrl = `https://${domain}`;
+
   const supabase = await createClientServer();
   const { data: blog } = await supabase
     .from('blogs')
@@ -167,7 +178,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
     notFound();
   }
 
-  const articleSchema = buildArticleSchema(blog);
+  const articleSchema = buildArticleSchema(blog, defaultBaseUrl);
 
   return (
     <>
