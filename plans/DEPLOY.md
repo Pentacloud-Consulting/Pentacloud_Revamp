@@ -1,6 +1,6 @@
-# 🚀 Pentacloud — Deployment Guide (pentacloud.me)
+# 🚀 Pentacloud — Deployment Guide (pentacloud.me & pentacloud.si)
 
-> Share this file to trigger a full Git → Server deployment to **https://pentacloud.me**
+> Share this file to trigger a full Git → Server deployment to **https://pentacloud.me** and **https://pentacloud.si**
 
 ---
 
@@ -8,7 +8,7 @@
 
 | Key | Value |
 |-----|-------|
-| **Project** | Pentacloud Consulting Website (Global / .me) |
+| **Project** | Pentacloud Consulting Website (Global / `.me` & Slovenia / `.si`) |
 | **Framework** | Next.js 16.2.4 (Turbopack) |
 | **Repo** | `https://github.com/Pentacloud-Consulting/Pentacloud_Revamp.git` |
 | **Branch** | `main` |
@@ -25,13 +25,27 @@
 | **Password** | `Pentacloud@2026` |
 | **App Directory** | `/var/www/pentacloud` |
 | **Port** | `4000` |
-| **Process Manager** | PM2 (`pentacloud`, id: 25) |
-| **Domain** | `https://pentacloud.me` |
+| **Process Manager** | PM2 (`pentacloud`, id: 4) |
+| **Domains** | `https://pentacloud.me` & `https://pentacloud.si` |
 
 > ⚠️ **DO NOT confuse with `.in` project!**
-> - `.me` → `/var/www/pentacloud` → port `4000` → repo: `Pentacloud_Revamp.git`
+> - `.me` & `.si` → `/var/www/pentacloud` → port `4000` → repo: `Pentacloud_Revamp.git`
 > - `.in` → `/var/www/pentacloud-india` → port `4001` → repo: `Pentacloud_Global.git`
 > - **Never deploy `.me` code to `.in` or vice versa.**
+
+---
+
+## 🌐 Dual Domain Architecture (`pentacloud.me` + `pentacloud.si`)
+
+This single Next.js app on port `4000` serves **both** domains dynamically:
+
+| Feature | `pentacloud.me` | `pentacloud.si` |
+|---------|-----------------|-----------------|
+| **Display Name in UI** | `pentacloud.me` | `pentacloud.si` |
+| **Dashboard (`/dashboard`)** | ✅ Full Access (Admin / Posting) | 🚫 **Blocked & Disconnected** (Redirects to `/`) |
+| **Blogs (`/blogs` & `/blogs/[slug]`)** | ✅ Live Fetch from Supabase | ✅ Live Fetch from Supabase (staying on `.si` URLs) |
+| **Sitemap & SEO Metadata** | Generates `https://pentacloud.me/...` | Generates `https://pentacloud.si/...` |
+| **SSL Certificate** | Let's Encrypt | Let's Encrypt |
 
 ---
 
@@ -46,7 +60,8 @@ git status
 
 ### Step 2 — Stage & Commit All Changes
 ```powershell
-git add src/; git commit -m "feat: <describe changes here>"
+git add .
+git commit -m "feat: <describe changes here>"
 ```
 
 ### Step 3 — Push to GitHub
@@ -58,20 +73,20 @@ git push origin main
 ```powershell
 python deploy_now.py
 ```
-> The script is located at the project root: `deploy_now.py`
-> It handles: `git pull` → `npm install` → `npm run build` → `pm2 restart`
+> The script is located at the project root: `deploy_now.py`  
+> It handles: `git pull` → `npm install` → `npm run build` → `pm2 restart pentacloud`
 
-### Step 5 — Verify
+### Step 5 — Verify Both Domains
 Check that the output contains:
 - ✅ `✓ Compiled successfully`
 - ✅ `✓ Ready in Xms`
-- ✅ `<title>Pentacloud Consulting...</title>` in the curl test
+- ✅ `<title>Pentacloud Consulting...</title>` in the curl test for both `pentacloud.me` and `pentacloud.si`.
 
 ---
 
 ## 🛡️ Pre-Deploy Safety Check (IMPORTANT)
 
-Before running `deploy_now.py`, the AI should **verify the server git remote is correct**:
+Before running `deploy_now.py`, verify the server git remote is correct:
 
 ```python
 # Run this SSH check before deploying:
@@ -91,67 +106,46 @@ python fix_me_deploy.py
 
 | Script | Purpose |
 |--------|---------|
-| `deploy_now.py` | Standard deploy: pull → build → restart |
+| `deploy_now.py` | Standard deploy: pull → build → restart `pentacloud` |
+| `setup_si_domain.py` | Configures Nginx & Let's Encrypt SSL for `pentacloud.si` |
 | `fix_me_deploy.py` | Fix wrong git remote + full redeploy (use when server has wrong code) |
 | `check_ports.py` | Verify which app is on which port |
 | `check_git.py` | Inspect git remotes on server |
 
 ---
 
-## 🌐 DNS Records (Hostinger — pentacloud.me)
+## 🌐 DNS Records (Hostinger)
 
+### 1. `pentacloud.me`
 | Type | Name | Value | Status |
 |------|------|-------|--------|
 | A | `@` | `31.97.207.239` | ✅ Set |
 | A | `www` | `31.97.207.239` | ✅ Set |
 
-> DNS is already configured correctly. No changes needed unless the server IP changes.
+### 2. `pentacloud.si`
+| Type | Name | Value | Status |
+|------|------|-------|--------|
+| A | `@` | `31.97.207.239` | ✅ Set |
+| CNAME | `www` | `pentacloud.si` | ✅ Set |
 
 ---
 
 ## 📋 Pages / Routes
 
-| Route | Type |
-|-------|------|
-| `/` | Static |
-| `/about` | Static |
-| `/blogs` | Static |
-| `/blogs/[slug]` | Dynamic |
-| `/contact` | Static |
-| `/privacy-policy` | Static |
-| `/terms-of-service` | Static |
-| `/services/salesforce` | Static |
-| `/services/cloud` | Static |
-| `/services/web` | Static |
-| `/services/app` | Static |
-| `/services/consulting` | Static |
-| `/services/data-migration` | Static |
-| `/services/digital-marketing` | Static |
-| `/services/zoho` | Static |
-| `/dashboard` | Static (protected) |
-| `/dashboard/blogs` | Static (protected) |
-| `/dashboard/blogs/[id]/edit` | Dynamic |
-| `/dashboard/seo` | Static |
-| `/dashboard/leads` | Static |
-| `/dashboard/analytics` | Static |
-| `/dashboard/media` | Static |
-| `/dashboard/careers` | Static |
-| `/dashboard/redirects` | Static |
-| `/dashboard/sitemap` | Static |
-| `/dashboard/login` | Static |
-| `/api/contact` | Dynamic |
-| `/api/auth/login` | Dynamic |
-| `/api/blogs/get` | Dynamic |
-| `/api/blogs/save` | Dynamic |
-| `/api/dashboard/keywords` | Dynamic |
-| `/api/dashboard/leads` | Dynamic |
-| `/api/gsc` | Dynamic |
-| `/api/media/list` | Dynamic |
-| `/api/media/upload` | Dynamic |
-| `/api/public/careers` | Dynamic |
-| `/api/public/leads` | Dynamic |
-| `/sitemap.xml` | Dynamic |
-| `/image-sitemap.xml` | Dynamic |
+| Route | Behavior on `.me` | Behavior on `.si` |
+|-------|-------------------|-------------------|
+| `/` | Public Home | Public Home |
+| `/about` | Public About | Public About |
+| `/blogs` | Public Blogs List | Public Blogs List |
+| `/blogs/[slug]` | Public Blog View | Public Blog View |
+| `/contact` | Public Contact | Public Contact |
+| `/career` | Public Careers | Public Careers |
+| `/services/*` | Public Services | Public Services |
+| `/dashboard` | 🔐 Admin Dashboard | 🚫 Blocked (Redirects to `/`) |
+| `/dashboard/*` | 🔐 Admin Dashboard Pages | 🚫 Blocked (Redirects to `/`) |
+| `/api/*` | API Endpoints | API Endpoints |
+| `/sitemap.xml` | Dynamic (`pentacloud.me`) | Dynamic (`pentacloud.si`) |
+| `/image-sitemap.xml` | Dynamic (`pentacloud.me`) | Dynamic (`pentacloud.si`) |
 
 ---
 
@@ -159,20 +153,21 @@ python fix_me_deploy.py
 
 | Issue | Fix |
 |-------|-----|
-| `.me` shows `.in` project design | Run `python fix_me_deploy.py` — wrong git remote on server |
+| `.me` or `.si` shows `.in` project design | Run `python fix_me_deploy.py` — wrong git remote on server |
+| `/dashboard` opens on `.si` | Verify `src/proxy.ts` is running and checks `x-current-domain` / host |
 | `Failed to find Server Action` in PM2 logs | Normal after deploy — old browser tabs, clears itself |
+| SSL Error on `pentacloud.si` | Run `python setup_si_domain.py` to renew/re-issue certbot cert |
 | Build fails | Check `npm run build` output for TypeScript errors |
 | App not responding | Run `pm2 restart pentacloud` manually via SSH |
-| Domain still showing old site | Hard refresh `Ctrl+Shift+R` or wait for CDN cache (5–15 min) |
-| `git pull` pulls wrong code | Verify remote: `git remote -v` in `/var/www/pentacloud` → must be `Pentacloud_Revamp.git` |
+| Domain still showing old site | Hard refresh `Ctrl+Shift+R` or clear browser cache |
 
 ---
 
-## 🔀 Two Projects on Same Server
+## 🔀 Project Server Structure
 
 ```
 Server: 31.97.207.239
 │
-├── /var/www/pentacloud        → port 4000 → pentacloud.me  → Pentacloud_Revamp.git  ← THIS PROJECT
-└── /var/www/pentacloud-india  → port 4001 → pentacloud.in  → Pentacloud_Global.git  ← DO NOT TOUCH
+├── /var/www/pentacloud        → port 4000 → pentacloud.me & pentacloud.si → Pentacloud_Revamp.git  ← THIS PROJECT
+└── /var/www/pentacloud-india  → port 4001 → pentacloud.in                 → Pentacloud_Global.git  ← DO NOT TOUCH
 ```
