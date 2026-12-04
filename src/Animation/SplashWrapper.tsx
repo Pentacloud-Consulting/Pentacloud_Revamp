@@ -10,19 +10,34 @@ export default function SplashWrapper({ children }: { children: React.ReactNode 
 
   useEffect(() => {
     if (pathname === "/" && !sessionStorage.getItem("splash_shown")) {
+      document.documentElement.dataset.splash = "1";
       setShowSplash(true);
+    } else {
+      delete document.documentElement.dataset.splash;
     }
   }, [pathname]);
 
+  const handleRevealContent = useCallback(() => {
+    delete document.documentElement.dataset.splash;
+  }, []);
+
   const handleComplete = useCallback(() => {
     sessionStorage.setItem("splash_shown", "true");
+    delete document.documentElement.dataset.splash;
     setShowSplash(false);
   }, []);
 
   return (
     <>
-      {showSplash && <SplashAnimation onComplete={handleComplete} />}
-      <div className="w-full flex-grow flex flex-col">{children}</div>
+      {showSplash && (
+        <SplashAnimation
+          onReveal={handleRevealContent}
+          onComplete={handleComplete}
+        />
+      )}
+      <div id="splash-content" className="w-full flex-grow flex flex-col">
+        {children}
+      </div>
     </>
   );
 }

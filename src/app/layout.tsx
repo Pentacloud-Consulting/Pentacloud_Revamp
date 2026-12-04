@@ -42,8 +42,16 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      suppressHydrationWarning
       className={`${inter.variable} ${nunito.variable} h-full antialiased`}
     >
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{if(location.pathname==='/'&&!sessionStorage.getItem('splash_shown')){document.documentElement.dataset.splash='1';}}catch(e){}`,
+          }}
+        />
+      </head>
       <body className="min-h-full flex flex-col relative">
         <SplashWrapper>
           {children}

@@ -19,6 +19,15 @@ body {
   font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 }
 
+/* Prevent Hero flash before SplashAnimation mounts on first visit to / */
+html[data-splash="1"] body {
+  overflow: hidden;
+  background: #F8FAFC;
+}
+html[data-splash="1"] #splash-content {
+  opacity: 0;
+}
+
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-nunito), ui-sans-serif, system-ui, sans-serif;
 }

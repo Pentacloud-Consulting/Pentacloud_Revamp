@@ -4,19 +4,28 @@ import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import Image from "next/image";
 
-export default function SplashAnimation({ onComplete }: { onComplete: () => void }) {
+export default function SplashAnimation({
+  onReveal,
+  onComplete,
+}: {
+  onReveal?: () => void;
+  onComplete: () => void;
+}) {
   const [phase, setPhase] = useState(0);
 
   useEffect(() => {
     const timers = [
       setTimeout(() => setPhase(1), 30),   // Logo reveal
-      setTimeout(() => setPhase(2), 260),  // Crisp typography reveal
-      setTimeout(() => setPhase(3), 1150), // Smooth zoom & fade exit
-      setTimeout(() => onComplete(), 1550),
+      setTimeout(() => setPhase(2), 280),  // Crisp typography reveal
+      setTimeout(() => {
+        onReveal?.();
+        setPhase(3);                       // Smooth zoom & fade exit
+      }, 1250),
+      setTimeout(() => onComplete(), 1650),
     ];
 
     return () => timers.forEach(clearTimeout);
-  }, [onComplete]);
+  }, [onReveal, onComplete]);
 
   const brand = "PENTACLOUD".split("");
 
