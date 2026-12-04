@@ -116,6 +116,8 @@ const BlogCard = ({ blog, index }: { blog: PublicBlog; index: number }) => (
       <img
         src={blog.image}
         alt={blog.title}
+        loading="lazy"
+        decoding="async"
         className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
       />
       <div className={`absolute inset-0 bg-linear-to-br ${blog.gradient} opacity-20`} />

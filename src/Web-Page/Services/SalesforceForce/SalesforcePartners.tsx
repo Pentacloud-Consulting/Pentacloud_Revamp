@@ -30,6 +30,10 @@ const SalesforcePartners = () => {
                   <img 
                     src={p.src} 
                     alt={p.name} 
+                    width={160}
+                    height={64}
+                    loading="lazy"
+                    decoding="async"
                     className="h-10 sm:h-16 w-auto object-contain max-w-[120px] sm:max-w-[200px]"
                   />
                 </div>

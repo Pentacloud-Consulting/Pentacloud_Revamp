@@ -17,9 +17,9 @@ const HeroPartnersOrbit = () => {
 
   return (
     <motion.div
-      initial={{ opacity: 0, scale: 0.8 }}
+      initial={{ opacity: 1, scale: 0.96 }}
       animate={{ opacity: 1, scale: 1 }}
-      transition={{ duration: 0.8, delay: 0.8, type: "spring" }}
+      transition={{ duration: 0.45, ease: "easeOut" }}
       className="hidden lg:flex relative w-[580px] h-[580px] items-center justify-center"
     >
       {/* Orbit Ring (Invisible guide ring with border) */}

@@ -3,6 +3,7 @@
 import React, { useRef, useEffect } from "react";
 import { motion, useInView, animate } from "framer-motion";
 import { TrendingUp, Globe2, Briefcase, Users } from "lucide-react";
+import Image from "next/image";
 
 const stats = [
   { 
@@ -64,12 +65,15 @@ const Counter = ({ from, to, duration = 2 }: { from: number, to: number, duratio
 const Trust = () => {
   return (
     <section className="relative flex items-center justify-center py-6 sm:py-10 md:py-12 overflow-hidden bg-background">
-      {/* Background Video & Overlays */}
+      {/* Background Image & Overlays */}
       <div className="absolute inset-0 z-0">
-        <img
+        <Image
           src="/Hero/Global Reach.jpeg"
           alt="Global Reach"
-          className="w-full h-full object-cover opacity-100"
+          fill
+          loading="lazy"
+          sizes="100vw"
+          className="object-cover opacity-100"
         />
         
         {/* Light Theme Overlays */}

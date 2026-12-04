@@ -232,7 +232,7 @@ const Certificates = () => {
         <div className="absolute left-0 top-0 bottom-0 w-12 sm:w-32 bg-gradient-to-r from-[#E8F0F8] to-transparent z-10" />
         <div className="absolute right-0 top-0 bottom-0 w-12 sm:w-32 bg-gradient-to-l from-[#E8F0F8] to-transparent z-10" />
 
-        <div className="flex gap-3 sm:gap-6 py-2 sm:py-4 animate-scrollCerts">
+        <div className="flex gap-3 sm:gap-6 py-2 sm:py-4 animate-scrollCerts will-change-transform">
           {scrollingList.map((cert, index) => (
             <div
               key={`${cert.id}-${index}`}
@@ -246,6 +246,10 @@ const Certificates = () => {
                   <img
                     src={cert.image}
                     alt={cert.title}
+                    width={136}
+                    height={136}
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-contain transition-transform duration-300"
                   />
                 </div>
@@ -260,8 +264,8 @@ const Certificates = () => {
 
       <style dangerouslySetInnerHTML={{ __html: `
         @keyframes scrollCerts {
-          0% { transform: translateX(-50%); }
-          100% { transform: translateX(0); }
+          0% { transform: translate3d(-50%, 0, 0); }
+          100% { transform: translate3d(0, 0, 0); }
         }
         .animate-scrollCerts {
           animation: scrollCerts 85s linear infinite;

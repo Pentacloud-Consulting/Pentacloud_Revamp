@@ -3,13 +3,27 @@
 import React from "react";
 import { motion } from "framer-motion";
 import { ArrowDown } from "lucide-react";
+import Image from "next/image";
 
 const AboutHero = () => {
   return (
     <section className="relative w-full min-h-[50vh] sm:min-h-[75vh] lg:min-h-screen flex items-center justify-center overflow-hidden pt-20 pb-10 sm:pt-24 sm:pb-16">
       {/* Background Image */}
-      <div
-        className="absolute inset-0 bg-cover bg-center bg-no-repeat bg-[url('/Hero/About-mobile.jpeg')] sm:bg-[url('/Hero/About.jpeg')]"
+      <Image
+        src="/Hero/About-mobile.jpeg"
+        alt=""
+        fill
+        priority
+        sizes="100vw"
+        className="object-cover object-center sm:hidden pointer-events-none"
+      />
+      <Image
+        src="/Hero/About.jpeg"
+        alt=""
+        fill
+        priority
+        sizes="100vw"
+        className="object-cover object-center hidden sm:block pointer-events-none"
       />
 
       {/* Layered overlays: dark gradient bottom-up + subtle blue wash */}

@@ -18,9 +18,14 @@ const Hero = () => {
   return (
     <section className="relative w-full min-h-[70vh] lg:min-h-[85vh] flex flex-col items-center justify-center overflow-hidden pt-24 pb-12 lg:pt-32 lg:pb-36">
       {/* Background Image — more visible */}
-      <div
-        className="absolute inset-0 bg-cover bg-center bg-no-repeat z-0 opacity-65"
-        style={{ backgroundImage: "url('/Hero/Hero-BG.webp')" }}
+      <Image
+        src="/Hero/Hero-BG.webp"
+        alt=""
+        fill
+        priority
+        fetchPriority="high"
+        sizes="100vw"
+        className="object-cover object-center z-0 opacity-65 pointer-events-none"
       />
       {/* Very light overall tint */}
       <div className="absolute inset-0 bg-[#F8FAFC]/20 z-10" />
@@ -32,9 +37,9 @@ const Hero = () => {
       <div className="w-full grid lg:grid-cols-2 items-center relative z-20">
         {/* Left Column — pinned to the left edge */}
         <motion.div
-          initial={{ opacity: 0, x: -50 }}
+          initial={{ opacity: 1, x: -16 }}
           animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.8, ease: "easeOut" }}
+          transition={{ duration: 0.45, ease: "easeOut" }}
           className="flex flex-col items-start gap-4 sm:gap-6 md:gap-8 w-full min-w-0 overflow-hidden pl-6 md:pl-12 lg:pl-16 xl:pl-24 pr-4"
         >
           {/* Badge */}

@@ -131,18 +131,18 @@ const DataMigrationFlow = () => {
   useEffect(() => {
     if (!isInView) return;
     
-    // Total steps: 100 for growth + 75 for 3s pause (at 40ms/step)
-    const totalSteps = 175;
+    // Total steps: 40 for 4s growth + 30 for 3s pause (at 100ms/step)
+    const totalSteps = 70;
 
     const interval = setInterval(() => {
       setProgress((prev) => (prev < totalSteps ? prev + 1 : 0));
-    }, 40); // 4 seconds growth + 3 seconds pause
+    }, 100);
     
     return () => clearInterval(interval);
   }, [isInView]);
 
   // Capped progress for display logic
-  const displayProgress = Math.min(100, progress);
+  const displayProgress = Math.min(100, Math.round(progress * 2.5));
 
   return (
     <div ref={ref} className="w-full mt-3 flex flex-col gap-3">
@@ -259,18 +259,18 @@ const GrowthChart = () => {
   useEffect(() => {
     if (!isInView) return;
     
-    // Total steps: 100 for growth + 75 for 3s pause (at 40ms/step)
-    const totalSteps = 175; 
+    // Total steps: 40 for 4s growth + 30 for 3s pause (at 100ms/step)
+    const totalSteps = 70; 
     
     const interval = setInterval(() => {
       setProgress((prev) => (prev < totalSteps ? prev + 1 : 0));
-    }, 40); 
+    }, 100); 
     
     return () => clearInterval(interval);
   }, [isInView]);
 
   // Use a capped progress for calculations so it stays at 100% during the pause
-  const cappedProgress = Math.min(100, progress);
+  const cappedProgress = Math.min(100, Math.round(progress * 2.5));
 
   return (
     <div ref={ref} className="w-full h-24 mt-2 flex items-end justify-between gap-1.5 px-1 relative">
@@ -340,7 +340,7 @@ const ZohoSyncFlow = () => {
         transition={{ duration: 3, repeat: Infinity }}
         className="absolute w-16 h-16 rounded-[1.25rem] bg-white border border-orange-100 flex flex-col items-center justify-center z-20 overflow-hidden p-2 shadow-lg"
       >
-        <img src="/Zoho Service/CRM.svg" alt="Zoho CRM" className="w-7 h-7 object-contain" />
+        <img src="/Zoho Service/CRM.svg" alt="Zoho CRM" width={28} height={28} loading="lazy" className="w-7 h-7 object-contain" />
         <span className="text-[8px] font-black text-slate-800 mt-1">CRM</span>
       </motion.div>
 
@@ -373,7 +373,7 @@ const ZohoSyncFlow = () => {
             className="absolute w-14 h-14 rounded-[1.25rem] bg-white border border-orange-100 flex flex-col items-center justify-center p-2 z-10 hover:scale-110 transition-transform cursor-default shadow-md overflow-hidden"
             style={{ ...pos }}
           >
-            <img src={icon.src} alt={icon.label} className="w-6 h-6 object-contain" />
+            <img src={icon.src} alt={icon.label} width={24} height={24} loading="lazy" className="w-6 h-6 object-contain" />
             <span className="text-[7px] font-black text-slate-800 mt-1 truncate w-full text-center leading-tight">{icon.label}</span>
           </motion.div>
         );

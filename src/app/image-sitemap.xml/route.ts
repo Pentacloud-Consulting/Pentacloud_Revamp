@@ -1,20 +1,36 @@
 import { NextResponse } from 'next/server';
-import { createClientServer } from '../../DashBoard/lib/supabase';
-import { getDomainName } from '@/lib/domain';
+import { getDomainName } from '@/lib/domain-shared';
 
 export async function GET(request: Request) {
   const host = request.headers.get('host') || 'pentacloud.me';
   const domain = getDomainName(host);
   const baseUrl = `https://${domain}`;
-  const supabase = await createClientServer();
 
-  const { data: blogs, error } = await supabase
-    .from('blogs')
-    .select('slug, title, cover_image_url, cover_image_alt, content')
-    .eq('status', 'published');
+  let blogs: any[] = [];
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
-  if (error || !blogs) {
-    return new NextResponse('Error fetching blogs for sitemap', { status: 500 });
+  if (supabaseUrl && supabaseKey) {
+    try {
+      const res = await fetch(
+        `${supabaseUrl}/rest/v1/blogs?select=slug,title,cover_image_url,cover_image_alt,content&status=eq.published`,
+        {
+          headers: {
+            apikey: supabaseKey,
+            Authorization: `Bearer ${supabaseKey}`,
+          },
+          signal: AbortSignal.timeout(1500),
+        }
+      );
+      if (res.ok) {
+        const data = await res.json();
+        if (Array.isArray(data)) {
+          blogs = data;
+        }
+      }
+    } catch {
+      // Return empty urlset instead of hanging or 500 when Supabase is unreachable
+    }
   }
 
   let xml = `<?xml version="1.0" encoding="UTF-8"?>

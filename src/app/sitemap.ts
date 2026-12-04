@@ -1,7 +1,6 @@
 import { MetadataRoute } from 'next';
 import { headers } from 'next/headers';
-import { createClientServer } from '../DashBoard/lib/supabase';
-import { getDomainName } from '@/lib/domain';
+import { getDomainName } from '@/lib/domain-shared';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const reqHeaders = await headers();
@@ -35,25 +34,36 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: route === '' ? 1 : 0.8,
   }));
 
-  // Dynamic blog routes - with fallback in case of DB connection issues
+  // Dynamic blog routes - with fast timeout & fallback in case of DB connection issues
   let blogs: any[] = [
-    { slug: 'salesforce-partner-dubai', updated_at: new Date().toISOString() } // Fallback blog
+    { slug: 'salesforce-partner-dubai', updated_at: new Date().toISOString() }
   ];
-  
-  try {
-    const supabase = await createClientServer();
-    const { data, error } = await supabase
-      .from('blogs')
-      .select('slug, updated_at')
-      .eq('status', 'published');
-      
-    if (!error && data && data.length > 0) {
-      blogs = data;
-    } else {
-      console.warn('⚠️ Supabase fetch failed in sitemap, using fallback blogs.');
+
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+
+  if (supabaseUrl && supabaseKey) {
+    try {
+      const res = await fetch(
+        `${supabaseUrl}/rest/v1/blogs?select=slug,updated_at&status=eq.published`,
+        {
+          headers: {
+            apikey: supabaseKey,
+            Authorization: `Bearer ${supabaseKey}`,
+          },
+          signal: AbortSignal.timeout(1500),
+          next: { revalidate: 300 },
+        }
+      );
+      if (res.ok) {
+        const data = await res.json();
+        if (Array.isArray(data) && data.length > 0) {
+          blogs = data;
+        }
+      }
+    } catch {
+      // Fall back to default blog entry if DB is unreachable or slow
     }
-  } catch (err) {
-    console.warn('⚠️ Supabase connection failed in sitemap:', err);
   }
 
   const blogRoutes = blogs.map((blog: any) => ({

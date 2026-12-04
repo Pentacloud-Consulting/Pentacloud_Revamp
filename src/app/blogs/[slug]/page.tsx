@@ -1,9 +1,15 @@
+import { cache } from 'react';
 import { notFound } from 'next/navigation';
 import { Metadata } from 'next';
 import { headers } from 'next/headers';
 import { createClientServer } from '../../../DashBoard/lib/supabase';
 import { ViewBlog } from '../../../Web-Page/Blogs/View Blog';
-import { getDomainName } from '@/lib/domain';
+import { getDomainName } from '@/lib/domain-shared';
+
+const getPublishedBlog = cache(async (slug: string): Promise<any> => {
+  const blog = await getPublishedBlog(slug);
+  return blog;
+});
 
 interface BlogPostPageProps {
   params: Promise<{ slug: string }>;
@@ -95,13 +101,7 @@ export async function generateMetadata({ params }: BlogPostPageProps): Promise<M
   const domain = getDomainName(host);
   const defaultBaseUrl = `https://${domain}`;
 
-  const supabase = await createClientServer();
-  const { data: blog } = await supabase
-    .from('blogs')
-    .select('*')
-    .eq('slug', slug)
-    .eq('status', 'published')
-    .single();
+  const blog = await getPublishedBlog(slug);
 
   if (!blog) {
     return { title: 'Not Found' };
@@ -166,13 +166,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
   const domain = getDomainName(host);
   const defaultBaseUrl = `https://${domain}`;
 
-  const supabase = await createClientServer();
-  const { data: blog } = await supabase
-    .from('blogs')
-    .select('*')
-    .eq('slug', slug)
-    .eq('status', 'published')
-    .single();
+  const blog = await getPublishedBlog(slug);
 
   if (!blog) {
     notFound();

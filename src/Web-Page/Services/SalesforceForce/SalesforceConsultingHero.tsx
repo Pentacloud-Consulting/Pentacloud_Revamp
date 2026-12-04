@@ -55,9 +55,9 @@ const SalesforceConsultingHero = () => {
             {["Salesforce Solutions", "That Actually"].map((text, i) => (
               <div key={i} className="overflow-hidden">
                 <motion.h1
-                  initial={{ y: 60, opacity: 0 }}
+                  initial={{ y: 16, opacity: 1 }}
                   animate={{ y: 0, opacity: 1 }}
-                  transition={{ duration: 0.8, ease: [0.34, 1.56, 0.64, 1] as any, delay: 0.4 + i * 0.15 }}
+                  transition={{ duration: 0.4, ease: "easeOut", delay: i * 0.06 }}
                   className="font-nunito font-extrabold text-[clamp(22px,5vw,64px)] leading-[1.2] md:leading-[1.1] text-[#0D1B2A]"
                 >
                   {text}
@@ -66,9 +66,9 @@ const SalesforceConsultingHero = () => {
             ))}
             <div className="overflow-hidden">
               <motion.h1
-                initial={{ y: 60, opacity: 0 }}
+                initial={{ y: 16, opacity: 1 }}
                 animate={{ y: 0, opacity: 1 }}
-                transition={{ duration: 0.8, ease: [0.34, 1.56, 0.64, 1] as any, delay: 0.7 }}
+                transition={{ duration: 0.4, ease: "easeOut", delay: 0.12 }}
                 className="font-nunito font-extrabold text-[clamp(22px,5vw,64px)] leading-[1.2] md:leading-[1.1] text-transparent bg-clip-text bg-[length:200%_auto] animate-gradientSweep"
                 style={{ backgroundImage: 'linear-gradient(90deg, #1A7FD4, #29C6E0, #1A7FD4)' }}
               >

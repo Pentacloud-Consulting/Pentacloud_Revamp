@@ -92,18 +92,10 @@ const Footer = () => {
 
       {/* Dark Footer Section */}
       <footer className="relative bg-[#020617] pt-8 pb-4 overflow-hidden">
-        {/* Animated Background Grid & Orbs */}
-        <div className="absolute inset-0 z-0">
-          <motion.div 
-            animate={{ scale: [1, 1.2, 1], opacity: [0.3, 0.5, 0.3] }}
-            transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
-            className="absolute top-0 right-0 w-[600px] h-[600px] bg-blue-600/20 blur-[150px] rounded-full pointer-events-none" 
-          />
-          <motion.div 
-            animate={{ scale: [1, 1.5, 1], opacity: [0.2, 0.4, 0.2] }}
-            transition={{ duration: 10, repeat: Infinity, ease: "easeInOut", delay: 1 }}
-            className="absolute bottom-0 left-0 w-[600px] h-[600px] bg-indigo-600/20 blur-[150px] rounded-full pointer-events-none" 
-          />
+        {/* Ambient Background Orbs */}
+        <div className="absolute inset-0 z-0 pointer-events-none">
+          <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-blue-600/20 blur-[150px] rounded-full opacity-40" />
+          <div className="absolute bottom-0 left-0 w-[600px] h-[600px] bg-indigo-600/20 blur-[150px] rounded-full opacity-30" />
         </div>
 
         <div className="max-w-[1400px] mx-auto px-4 sm:px-6 md:px-12 relative z-10">
@@ -207,15 +199,15 @@ const Footer = () => {
                 <li className="flex flex-col gap-2 group cursor-default w-full">
                   <div className="flex flex-col gap-4 text-white/90 text-xs sm:text-sm mt-1">
                     <div className="flex items-center gap-3 hover:text-white transition-colors group/loc cursor-pointer">
-                      <img src="https://flagcdn.com/w20/in.png" alt="India Flag" className="w-5 h-auto rounded-[2px] opacity-90 group-hover/loc:opacity-100 transition-opacity" />
+                      <img src="https://flagcdn.com/w20/in.png" alt="India Flag" width={20} height={15} loading="lazy" className="w-5 h-auto rounded-[2px] opacity-90 group-hover/loc:opacity-100 transition-opacity" />
                       <span className="whitespace-nowrap">Bangalore, India</span>
                     </div>
                     <div className="flex items-center gap-3 hover:text-white transition-colors group/loc cursor-pointer">
-                      <img src="https://flagcdn.com/w20/ae.png" alt="Dubai Flag" className="w-5 h-auto rounded-[2px] opacity-90 group-hover/loc:opacity-100 transition-opacity" />
+                      <img src="https://flagcdn.com/w20/ae.png" alt="Dubai Flag" width={20} height={10} loading="lazy" className="w-5 h-auto rounded-[2px] opacity-90 group-hover/loc:opacity-100 transition-opacity" />
                       <span className="whitespace-nowrap">Dubai, UAE</span>
                     </div>
                     <div className="flex items-center gap-3 hover:text-white transition-colors group/loc cursor-pointer">
-                      <img src="https://flagcdn.com/w20/qa.png" alt="Qatar Flag" className="w-5 h-auto rounded-[2px] opacity-90 group-hover/loc:opacity-100 transition-opacity" />
+                      <img src="https://flagcdn.com/w20/qa.png" alt="Qatar Flag" width={20} height={10} loading="lazy" className="w-5 h-auto rounded-[2px] opacity-90 group-hover/loc:opacity-100 transition-opacity" />
                       <span className="whitespace-nowrap">Doha, Qatar</span>
                     </div>
                   </div>

@@ -24,7 +24,7 @@ const WhatsApp = () => {
       }
     };
     
-    window.addEventListener("scroll", handleScroll);
+    window.addEventListener("scroll", handleScroll, { passive: true });
     handleScroll(); // Initialize
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
